@@ -20,6 +20,7 @@ include { DIGEST_DIGEST as DIGEST_REFERENCEFREE  } from '../modules/local/digest
 include { DIGEST_DIGEST as DIGEST_REFERENCEBASED } from '../modules/local/digest/digest/main'
 include { DIGEST_SETUP                      } from '../modules/local/digest/setup/main'
 include { MODULEOVERLAP                     } from '../modules/local/moduleoverlap/main'
+include { GENEFREQUENCY                     } from '../modules/local/genefrequency/main'
 include { DRUGPREDICTIONS                   } from '../modules/local/drugpredictions/main'
 include { TOPOLOGY                          } from '../modules/local/topology/main'
 include { DRUGSTONEEXPORT                   } from '../modules/local/drugstoneexport/main'
@@ -369,6 +370,22 @@ workflow DISEASEMODULEDISCOVERY {
             .mix(MODULEOVERLAP.out.shared_multiqc)
             .mix(MODULEOVERLAP.out.jaccard_no_seeds_multiqc)
             .mix(MODULEOVERLAP.out.shared_no_seeds_multiqc)
+
+        // Gene frequency analysis
+        ch_genefrequency_input = ch_nodes_tsv_not_empty
+            .multiMap { meta, nodes, ### ->
+                ids: meta.id
+                nodes: nodes
+                nodes_perturbed_ppi: ###
+                nodes_perturbed_seed: ###
+            }
+        GENEFREQUENCY(
+            ch_overlap_input.ids.collect(),
+            ch_overlap_input.nodes.collect(),
+            ch_genefrequency_input.nodes_perturbed_ppi.collect(),
+            ch_genefrequency_input.nodes_perturbed_seed.collect()
+        )
+        ch_multiqc_files = ch_multiqc_files.mix(GENEFREQUENCY.out)
 
         // Overrepresentation analysis
         if(!params.skip_gprofiler){
