@@ -1,0 +1,172 @@
+name: diamond
+description: Expands a set of seed nodes into a disease module using the DIAMOnD algorithm
+keywords:
+  - diamond
+  - disease module
+  - module identification
+  - network expansion
+  - seed genes
+  - interactome
+tools:
+  - diamond:
+      description: DIAMOnD (DIseAse MOdule Detection) iteratively grows a module around a set of seed nodes. In each step it adds the node with the highest connectivity significance to the current seed set, determined by a hypergeometric test, until the requested number of nodes has been added.
+      homepage: https://github.com/REPO4EU/DIAMOnD
+      documentation: https://github.com/REPO4EU/DIAMOnD
+      licence:
+        - MIT
+  - networkx:
+      description: Python package for the creation, manipulation and study of the structure and dynamics of complex networks.
+      homepage: https://networkx.org/
+      documentation: https://networkx.org/documentation/stable/
+      licence:
+        - BSD-3-Clause
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing sample information, must contain an `id` field
+    - seeds:
+        type: file
+        description: Seed nodes to expand the module from, one node identifier per line
+    - network:
+        type: file
+        description: Interaction network as a headerless two-column CSV edge list
+  - - n:
+        type: integer
+        description: Number of nodes DIAMOnD adds to the seed set
+  - - alpha:
+        type: integer
+        description: Weight assigned to the seed nodes
+output:
+  module:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information, must contain an `id` field
+      - "*.first_*_added_nodes_weight_*.txt":
+          type: file
+          description: Tab-separated file listing the nodes added by DIAMOnD, with the rank at which each node was added (`#rank`) and the p-value of the corresponding hypergeometric test (`p_hyper`). The seed nodes themselves are not part of the output.
+          pattern: "*.first_*_added_nodes_weight_*.txt"
+  versions_python:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - python:
+          type: string
+          description: The tool name
+      - python --version | sed 's/Python //g':
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_diamondmodule:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - diamond-module:
+          type: string
+          description: The tool name
+      - python -c "from importlib.metadata import version; print(version('diamond-module'))":
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_networkx:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - networkx:
+          type: string
+          description: The tool name
+      - python -c "import networkx; print(networkx.__version__)":
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_scipy:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - scipy:
+          type: string
+          description: The tool name
+      - python -c "import scipy; print(scipy.__version__)":
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_numpy:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - numpy:
+          type: string
+          description: The tool name
+      - python -c "import numpy; print(numpy.__version__)":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - python:
+          type: string
+          description: The tool name
+      - python --version | sed 's/Python //g':
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - diamond-module:
+          type: string
+          description: The tool name
+      - python -c "from importlib.metadata import version; print(version('diamond-module'))":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - networkx:
+          type: string
+          description: The tool name
+      - python -c "import networkx; print(networkx.__version__)":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - scipy:
+          type: string
+          description: The tool name
+      - python -c "import scipy; print(scipy.__version__)":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - numpy:
+          type: string
+          description: The tool name
+      - python -c "import numpy; print(numpy.__version__)":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@JohannesKersting"
+maintainers:
+  - "@JohannesKersting"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/diamond:d6f4bbe7f6bddfd8
+      build_id: bd-d6f4bbe7f6bddfd8_1
+      scan_id: sc-589eeb46b7b82286_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/diamond:45ab8c0af709ba4a
+      build_id: bd-45ab8c0af709ba4a_1
+      scan_id: sc-d34f94020662bb5a_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/diamond:83b17fb2c2e5912e
+      build_id: bd-83b17fb2c2e5912e_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cf/cf925d1e312f8a21d4c1ce4788eb32cb27789ecaeea87f2d3bb6d2c738690e23/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/diamond:aafafe6883bf4c5a
+      build_id: bd-aafafe6883bf4c5a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b42ba862e2053b1a7fa79819ed06dfe667c796e790ed6d2c9757ee94b55bea74/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/diamond/.conda-lock/linux_amd64-bd-45ab8c0af709ba4a_1.txt
+    linux/arm64:
+      lock_file: modules/local/diamond/.conda-lock/linux_arm64-bd-d6f4bbe7f6bddfd8_1.txt
