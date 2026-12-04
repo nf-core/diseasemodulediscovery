@@ -148,25 +148,25 @@ maintainers:
   - "@JohannesKersting"
 containers:
   docker:
-    linux/amd64:
-      name: community.wave.seqera.io/library/diamond:81d91024db715757
-      build_id: bd-81d91024db715757_1
-      scan_id: sc-7867c1cd296802a9_1
     linux/arm64:
-      name: community.wave.seqera.io/library/diamond:889dbd1ec1d52724
-      build_id: bd-889dbd1ec1d52724_2
-      scan_id: sc-4e16cdb7099c9b3c_1
+      name: community.wave.seqera.io/library/diamond:d6f4bbe7f6bddfd8
+      build_id: bd-d6f4bbe7f6bddfd8_1
+      scan_id: sc-589eeb46b7b82286_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/diamond:45ab8c0af709ba4a
+      build_id: bd-45ab8c0af709ba4a_1
+      scan_id: sc-d34f94020662bb5a_1
   singularity:
-    linux/amd64:
-      name: oras://community.wave.seqera.io/library/diamond:05c207e173fc20e6
-      build_id: bd-05c207e173fc20e6_2
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d0/d0e689bb184b23e25ba6ffc8b15c275ae1dcd63780b6e63b64c722db74d77262/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/diamond:ce1893fce88e2884
-      build_id: bd-ce1893fce88e2884_2
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c9/c9f033957b0d2d3e55f0131c99ccd2fa9602e7ee4cce3323edbeb87ea3e1c6d6/data
+      name: oras://community.wave.seqera.io/library/diamond:83b17fb2c2e5912e
+      build_id: bd-83b17fb2c2e5912e_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cf/cf925d1e312f8a21d4c1ce4788eb32cb27789ecaeea87f2d3bb6d2c738690e23/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/diamond:aafafe6883bf4c5a
+      build_id: bd-aafafe6883bf4c5a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b42ba862e2053b1a7fa79819ed06dfe667c796e790ed6d2c9757ee94b55bea74/data
   conda:
     linux/amd64:
-      lock_file: modules/local/diamond/.conda-lock/linux_amd64-bd-81d91024db715757_1.txt
+      lock_file: modules/local/diamond/.conda-lock/linux_amd64-bd-45ab8c0af709ba4a_1.txt
     linux/arm64:
-      lock_file: modules/local/diamond/.conda-lock/linux_arm64-bd-889dbd1ec1d52724_2.txt
+      lock_file: modules/local/diamond/.conda-lock/linux_arm64-bd-d6f4bbe7f6bddfd8_1.txt

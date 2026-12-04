@@ -6,8 +6,8 @@ process DIAMOND {                           // Process name, should be all upper
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d0/d0e689bb184b23e25ba6ffc8b15c275ae1dcd63780b6e63b64c722db74d77262/data'
-        : 'community.wave.seqera.io/library/diamond:81d91024db715757'}" // automatically generated
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b42ba862e2053b1a7fa79819ed06dfe667c796e790ed6d2c9757ee94b55bea74/data'
+        : 'community.wave.seqera.io/library/diamond:45ab8c0af709ba4a'}" // automatically generated
 
     input:                                            // Define the input channels
     tuple val(meta), path(seeds), path (network)      // Paths to seeds file and network file
