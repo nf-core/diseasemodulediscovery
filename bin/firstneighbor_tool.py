@@ -77,11 +77,7 @@ def run(args):
     module_property = g.new_vertex_property("bool")
 
     # Mark the nodes based on if they are part of the module or not
-    for node in g.vertices():
-        if node in first_neighbors:
-            module_property[node] = True
-        else:
-            module_property[node] = False
+    module_property.a[list(first_neighbors)] = True
 
     # Mark the seed genes
     g.vp["is_seed"] = g.new_vertex_property("bool")
