@@ -298,35 +298,57 @@ workflow PIPELINE_COMPLETION {
 */
 
 //
-// Return a file and check that it exists
-// Remote files (e.g. on Zenodo) can be temporarily unreachable or rate-limited, so they are retried with a backoff before failing
+// Check if a path is a remote URL
 //
-def fileWithRetry(path, attempts = 4) {
-    def remote = path.toString() ==~ /^(https?|ftp):\/\/.*/
-    if (!remote) {
-        return file(path, checkIfExists: true)
-    }
-    def remote_file = file(path)
-    def found = (1..attempts).any { i ->
-        def reachable = remote_file.exists()
-        if (!reachable && i < attempts) {
-            log.warn "Could not reach ${path}, retrying in ${10 * i}s (attempt ${i}/${attempts})"
-            sleep(10000 * i)
-        }
-        reachable
-    }
-    if (!found) {
-        error "File not found or not reachable: ${path}"
-    }
-    return remote_file
+def isRemote(path) {
+    return path.toString() ==~ /^(https?|ftp):\/\/.*/
 }
 
 //
-// Load a YAML file and return its content as a map
+// Run an action on a remote file and retry it with a backoff if it fails or returns null
+// Remote files (e.g. on Zenodo) can be temporarily unreachable, rate-limited or time out
+//
+def retryRemote(path, action, attempts = 4) {
+    def result = null
+    def last_error = null
+    (1..attempts).any { i ->
+        try {
+            result = action.call()
+        } catch (Exception e) {
+            result = null
+            last_error = e.message
+        }
+        if (result == null && i < attempts) {
+            log.warn "Could not reach ${path}, retrying in ${10 * i}s (attempt ${i}/${attempts})"
+            sleep(10000 * i)
+        }
+        result != null
+    }
+    if (result == null) {
+        error "File not found or not reachable: ${path}" + (last_error ? " (${last_error})" : "")
+    }
+    return result
+}
+
+//
+// Return a file and check that it exists, remote files are retried
+//
+def fileWithRetry(path) {
+    if (!isRemote(path)) {
+        return file(path, checkIfExists: true)
+    }
+    return retryRemote(path, { -> file(path).exists() ? file(path) : null })
+}
+
+//
+// Load a YAML file and return its content as a map, remote files are retried
 //
 def loadYamlAsMap(path) {
     def yaml = new  org.yaml.snakeyaml.Yaml()
-    def parsed = yaml.load(fileWithRetry(path).text)
+    def text = isRemote(path)
+        ? retryRemote(path, { -> file(path).text })
+        : file(path, checkIfExists: true).text
+    def parsed = yaml.load(text)
 
     assert parsed instanceof Map : "YAML root must be a dictionary"
     return parsed
