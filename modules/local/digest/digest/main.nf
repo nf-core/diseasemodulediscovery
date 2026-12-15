@@ -4,8 +4,8 @@ process DIGEST_DIGEST {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d1/d1934dcbe8ceb3238dd78695d37fe3a7eefe5137900035c88d0aaea55fcab696/data'
-        : 'community.wave.seqera.io/library/digest:98f5b31fccdef4bf'}" // automatically generated
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/785587ef6f89a25009b273d11979c1fc3720c526fa916ff3b56ee1ea924bb5f1/data'
+        : 'community.wave.seqera.io/library/digest:83b9a620aa2ffd06'}" // automatically generated
 
     input:
     tuple val(meta), path(target_file)

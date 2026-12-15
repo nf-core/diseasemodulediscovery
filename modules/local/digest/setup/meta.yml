@@ -65,24 +65,24 @@ maintainers:
 containers:
   docker:
     linux/arm64:
-      name: community.wave.seqera.io/library/digest:38673546e8bd9941
-      build_id: bd-38673546e8bd9941_1
-      scan_id: sc-781c0c2e94082ea6_1
+      name: community.wave.seqera.io/library/digest:e8e0d029f37f8e80
+      build_id: bd-e8e0d029f37f8e80_1
+      scan_id: sc-994e846957c81f29_1
     linux/amd64:
-      name: community.wave.seqera.io/library/digest:98f5b31fccdef4bf
-      build_id: bd-98f5b31fccdef4bf_1
-      scan_id: sc-fcd2a71adaca8cad_1
+      name: community.wave.seqera.io/library/digest:83b9a620aa2ffd06
+      build_id: bd-83b9a620aa2ffd06_1
+      scan_id: sc-4e1da9541eb88c0a_1
   singularity:
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/digest:40a39ee7943e34b5
-      build_id: bd-40a39ee7943e34b5_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/78c25e97dc4c9e67faead3197877d35c3c9edbf832783b5c60673c1c905bf4c4/data
+      name: oras://community.wave.seqera.io/library/digest:75f91ab71a954865
+      build_id: bd-75f91ab71a954865_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8e/8e0e88bebd59ef4041ce98f4eaae293362ea8f22ccfdbef0e316a15bac5168ee/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/digest:ba706b2a64048814
-      build_id: bd-ba706b2a64048814_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d1/d1934dcbe8ceb3238dd78695d37fe3a7eefe5137900035c88d0aaea55fcab696/data
+      name: oras://community.wave.seqera.io/library/digest:7d8ae810980249e2
+      build_id: bd-7d8ae810980249e2_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/785587ef6f89a25009b273d11979c1fc3720c526fa916ff3b56ee1ea924bb5f1/data
   conda:
     linux/amd64:
-      lock_file: modules/local/digest/setup/.conda-lock/linux_amd64-bd-98f5b31fccdef4bf_1.txt
+      lock_file: modules/local/digest/setup/.conda-lock/linux_amd64-bd-83b9a620aa2ffd06_1.txt
     linux/arm64:
-      lock_file: modules/local/digest/setup/.conda-lock/linux_arm64-bd-38673546e8bd9941_1.txt
+      lock_file: modules/local/digest/setup/.conda-lock/linux_arm64-bd-e8e0d029f37f8e80_1.txt
