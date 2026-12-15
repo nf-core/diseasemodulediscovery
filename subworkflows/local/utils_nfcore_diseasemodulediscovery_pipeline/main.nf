@@ -298,11 +298,35 @@ workflow PIPELINE_COMPLETION {
 */
 
 //
+// Return a file and check that it exists
+// Remote files (e.g. on Zenodo) can be temporarily unreachable or rate-limited, so they are retried with a backoff before failing
+//
+def fileWithRetry(path, attempts = 4) {
+    def remote = path.toString() ==~ /^(https?|ftp):\/\/.*/
+    if (!remote) {
+        return file(path, checkIfExists: true)
+    }
+    def remote_file = file(path)
+    def found = (1..attempts).any { i ->
+        def reachable = remote_file.exists()
+        if (!reachable && i < attempts) {
+            log.warn "Could not reach ${path}, retrying in ${10 * i}s (attempt ${i}/${attempts})"
+            sleep(10000 * i)
+        }
+        reachable
+    }
+    if (!found) {
+        error "File not found or not reachable: ${path}"
+    }
+    return remote_file
+}
+
+//
 // Load a YAML file and return its content as a map
 //
 def loadYamlAsMap(path) {
     def yaml = new  org.yaml.snakeyaml.Yaml()
-    def parsed = yaml.load(file(path, checkIfExists: true).text)
+    def parsed = yaml.load(fileWithRetry(path).text)
 
     assert parsed instanceof Map : "YAML root must be a dictionary"
     return parsed
@@ -313,9 +337,9 @@ def loadYamlAsMap(path) {
 //
 def mapPreparedNetwork(network_map, id_space_map, prepared_networks_url, network, id_space) {
     if (network_map.containsKey(network)) {
-        return file("${prepared_networks_url}${network_map[network]}.${id_space_map[id_space]}.gt", checkIfExists: true)
+        return fileWithRetry("${prepared_networks_url}${network_map[network]}.${id_space_map[id_space]}.gt")
     } else {
-        return file(network, checkIfExists: true)
+        return fileWithRetry(network)
     }
 }
 //
