@@ -22,8 +22,9 @@ process DOMINO_DOMINO {     // Process name, should be all upper case. Only the 
     // Run DOMINO, it supports muliple threads, which are set using the "label" keyword and accessed using $task.cpus
     script:
     def args = task.ext.args ?: ''          // Get possible optional arguments (e.g. turning off visualization, see conf/modules.config)
+    // DOMINO shares a global graph with its worker pool, which only works with "fork" (macOS defaults to "spawn")
     """
-    domino \\
+    python -c 'import multiprocessing, sys; multiprocessing.set_start_method("fork"); from src.runner import main_domino; sys.exit(main_domino())' \\
     $args \\
     -p $task.cpus \\
     -a $seeds \\
