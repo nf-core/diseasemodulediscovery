@@ -64,13 +64,13 @@ The [graph-tool](https://graph-tool.skewed.de/) library is used to parse the inp
   - `<network>.rwr.csv`: Input network in the format required for RWR. Only created if the method is used.
 - `mqc_summaries/`
   - ` node_degree_distribution_mqc.yaml`: Network node degree distribution for the MultiQC report.
-  - ` input_network_mqc.tsv`: Network summary statistics for the MultiQC report.
+  - `input_network_mqc.tsv`: Network summary statistics for the MultiQC report.
 
 </details>
 
 ### Check seed file
 
-The format of the input seed file(s) is validated, and any seed nodes not present in the corresponding input network are removed. The filtered seed file(s) are then used in subsequent pipeline steps, and a summary of retained and discarded seed nodes is included in the MultiQC report.
+The format of the input seed file(s) is validated, duplicate seed nodes are removed, and any seed nodes not present in the corresponding input network are removed. The filtered seed file(s) are then used in subsequent pipeline steps, and a summary of retained and discarded seed nodes is included in the MultiQC report.
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -79,7 +79,7 @@ The format of the input seed file(s) is validated, and any seed nodes not presen
   - `<seeds>.<network>.tsv`: Filtered seed files containing only nodes present in the corresponding network.
   - `<seeds>.<network>.removed.tsv`: The dropped nodes not being present in the corresponding network.
 - `mqc_summaries/`
-  - ` input_network_mqc.tsv`: Summary about retained and dropped seed nodes for the MultiQC report.
+  - `input_seeds_mqc.tsv`: Summary about retained and dropped seed nodes for the MultiQC report.
 
 </details>
 
