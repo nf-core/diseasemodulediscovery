@@ -240,7 +240,7 @@ nextflow run nf-core/diseasemodulediscovery \
 The pipeline is currently designed for human data, and all [inbuilt networks](#available-networks) are available for humans only. However, most steps are agnostic of the organism and the ID space of the network nodes and seeds. By providing your own [seed and network files](#running-the-pipeline) and [skipping the steps](#skipping-steps) that rely on matching node IDs to external, human-specific resources, you can run the pipeline with completely custom node IDs. The steps that need to be skipped are:
 
 - **ROBUST (bias-aware)** (`--skip_robust_bias_aware`) – maps node IDs to a human study-bias dataset
-- **g:Profiler** (`--skip_gprofiler`) and **DIGEST** (`--skip_digest`) – functional evaluation against external annotations. If your IDs are valid genes/proteins of a [supported organism](https://biit.cs.ut.ee/gprofiler/page/organism-list), you can keep g:Profiler by setting `--gprofiler_organism <organism>` instead of skipping it.
+- **g\:Profiler** (`--skip_gprofiler`) and **DIGEST** (`--skip_digest`) – functional evaluation against external annotations. If your IDs are valid genes/proteins of a [supported organism](https://biit.cs.ut.ee/gprofiler/page/organism-list), you can keep g:Profiler by setting `--gprofiler_organism <organism>` instead of skipping it.
 - **Drugst.One export** (`--skip_drugstone_export`) and **drug prioritization** (`--skip_drug_predictions`) – rely on Drugst.One
 
 ```bash

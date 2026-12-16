@@ -31,7 +31,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
   - [RWR](#rwr)
   - [1st Neighbors](#1st-neighbors)
 - [Disease module evaluation](#disease-module-evaluation)
-  - [g:Profiler](#gprofiler)
+  - [g\:Profiler](#gprofiler)
   - [DIGEST](#digest)
   - [Network topology](#network-topology)
   - [Overlap](#overlap)
@@ -177,7 +177,7 @@ To turn this ranking into a module, the highest ranking non-seed nodes are added
 
 ### g:Profiler
 
-[g:Profiler](https://biit.cs.ut.ee/gprofiler/gost) is used via the R package [gprofiler2](https://cran.r-project.org/web/packages/gprofiler2/index.html) to perform over-representation analysis (ORA), i.e., to find gene sets of pathways in which the module nodes are enriched. For this, the module nodes are used as foreground, and all nodes of the corresponding input network as background.
+[g\:Profiler](https://biit.cs.ut.ee/gprofiler/gost) is used via the R package [gprofiler2](https://cran.r-project.org/web/packages/gprofiler2/index.html) to perform over-representation analysis (ORA), i.e., to find gene sets of pathways in which the module nodes are enriched. For this, the module nodes are used as foreground, and all nodes of the corresponding input network as background.
 
 <details markdown="1">
 <summary>Output files</summary>
