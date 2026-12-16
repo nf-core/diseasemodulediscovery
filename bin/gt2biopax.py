@@ -768,7 +768,7 @@ class BioPAXFactory:
         )
 
         if uniprot_id:
-            uniprot_id = uniprot_id.lstrip("uniprot.")
+            uniprot_id = uniprot_id.removeprefix("uniprot.")
             self.add_drug_protein_interaction(uniprot_id, drug_id)
 
     def add_protein_info(
@@ -786,13 +786,13 @@ class BioPAXFactory:
 
         if uniprot_ids:
             for e_i, e_j in self.g.get_edges():
-                uniprot_id1 = self.g.vp["name"][e_i].lstrip("uniprot.")
-                uniprot_id2 = self.g.vp["name"][e_j].lstrip("uniprot.")
+                uniprot_id1 = self.g.vp["name"][e_i].removeprefix("uniprot.")
+                uniprot_id2 = self.g.vp["name"][e_j].removeprefix("uniprot.")
                 self.add_PPI(uniprot_id1, uniprot_id2)
         else:
             for e_i, e_j in self.g.get_edges():
-                entrez_id1 = self.g.vp["name"][e_i].lstrip("entrez.")
-                entrez_id2 = self.g.vp["name"][e_j].lstrip("entrez.")
+                entrez_id1 = self.g.vp["name"][e_i].removeprefix("entrez.")
+                entrez_id2 = self.g.vp["name"][e_j].removeprefix("entrez.")
                 # gene2prot is not annotated with the id prefixes uniprot. / entrez.
                 uniprot_ids1 = gene2prot[entrez_id1]
                 uniprot_ids2 = gene2prot[entrez_id2]
@@ -807,8 +807,8 @@ class BioPAXFactory:
 
     def add_protein(self, protein_id, gene_id, go_s, protein=None):
         # in the biopax file: id-prefix uniprot./entrez. should be removed
-        gene_id = gene_id.lstrip("entrez.")
-        uniprot_id = protein_id.lstrip("uniprot.")
+        gene_id = gene_id.removeprefix("entrez.")
+        uniprot_id = protein_id.removeprefix("uniprot.")
 
         uniXRef = [
             self.xRefs.setdefault(
@@ -896,7 +896,7 @@ class BioPAXFactory:
         self, entrez_id, gene, associated_disorders=None, affecting_variants=None
     ):
         # in the biopax file: id-prefix entrez. should be removed
-        entrez_id = entrez_id.lstrip("entrez.")
+        entrez_id = entrez_id.removeprefix("entrez.")
         uniXRef = [
             self.xRefs.setdefault(
                 entrez_id,

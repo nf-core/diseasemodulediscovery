@@ -47,7 +47,7 @@ def filter_domino(g, module, filter_column):
         for line in file:
             submodule_id += 1
             module_nodes = [
-                id.strip("entrez.") for id in line.strip("[]\n").split(", ")
+                id.removeprefix("entrez.") for id in line.strip("[]\n").split(", ")
             ]
             for node in module_nodes:
                 v = gt.find_vertex(g, g.vp.name, node)[0]
