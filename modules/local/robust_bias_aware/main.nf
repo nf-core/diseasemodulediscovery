@@ -16,13 +16,12 @@ process ROBUSTBIASAWARE {
     tuple val("${task.process}"), val('robust-bias-aware'), eval("pip show robust-bias-aware | sed -n 's/^Version: //p'"), emit: versions_robustbiasaware, topic: versions
     script:
     def args = task.ext.args ?: ''          // Get possible alpha, beta, n, and tau arguments for robust, see TODO above
+    // robust-bias-aware only provides study bias scores for gene symbols, Entrez and UniProt IDs.
+    // Other ID spaces (Ensembl) fall back to GENE_SYMBOL, so no scores match and no bias correction is applied.
     def identifier ="${idspace}" == "SYMBOL" ? "GENE_SYMBOL":
                     "${idspace}" == "ENTREZ" ? "${idspace}":
-                    "${idspace}" == "UNIPROT" ? "${idspace}":""
-    if(identifier == ""){
-        log.warn("provided identifier ${idspace} not supported with robust_bias_aware, default GENE_SYMBOL will be used")
-        identifier = "GENE_SYMBOL"
-    }
+                    "${idspace}" == "UNIPROT" ? "${idspace}":
+                    "GENE_SYMBOL"
     """
     robust-bias-aware --seeds $seeds --outfile "${meta.id}.graphml" --namespace $identifier --network $network  $args
     """

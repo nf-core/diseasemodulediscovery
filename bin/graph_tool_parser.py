@@ -125,6 +125,8 @@ def save_domino(g, stem):
 def save_robust(g, stem):
     with open(f"{stem}.robust.tsv", "w") as file:
         writer = csv.writer(file, lineterminator="\n", delimiter="\t")
+        # ROBUST and ROBUST (bias-aware) always skip the first line as header
+        writer.writerow(["source_protein", "target_protein"])
         for e in g.iter_edges():
             writer.writerow(
                 [g.vp["name"][e[0]], g.vp["name"][e[1]]]

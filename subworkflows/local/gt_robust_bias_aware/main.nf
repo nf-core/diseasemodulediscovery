@@ -17,6 +17,16 @@ workflow GT_ROBUSTBIASAWARE {
 
     def idspaceUpper = idspace.toUpperCase()
 
+    // Warn once per run if the study bias scores cannot be applied
+    // TODO: remove the Entrez case once robust-bias-aware reads the Entrez IDs of its study bias scores as strings
+    idspaceUpper.subscribe { id ->
+        if (id == "ENSEMBL") {
+            log.warn "ROBUST (bias-aware) provides no study bias scores for Ensembl IDs. It runs without bias correction."
+        } else if (id == "ENTREZ") {
+            log.warn "ROBUST (bias-aware) currently cannot apply its study bias scores to Entrez IDs (bug in robust-bias-aware 0.0.1). It runs without bias correction."
+        }
+    }
+
     // channel: [ val(meta[id,seeds_id,network_id), path(seeds), path(network) ]
     ch_robust_bias_aware_input = ch_seeds
         .map{ meta, seeds -> [meta.network_id, meta, seeds]}
