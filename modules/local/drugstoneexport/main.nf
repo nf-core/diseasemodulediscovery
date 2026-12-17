@@ -18,7 +18,8 @@ process DRUGSTONEEXPORT{
     tuple val("${task.process}"), val('requests'), eval('python -c "import requests; print(requests.__version__)"'), emit: versions_requests, topic: versions
 
     script:
+    def drugstone_id_space = "${id_space}" == "ensembl" ? "ensg" : "${id_space}"
     """
-    drugstone_export.py -m $module -i $id_space -p "${meta.id}"
+    drugstone_export.py -m $module -i ${drugstone_id_space} -p "${meta.id}"
     """
 }
