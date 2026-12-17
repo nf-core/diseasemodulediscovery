@@ -193,7 +193,7 @@ nextflow run nf-core/diseasemodulediscovery \
    -profile <docker/singularity/conda> \
    --seeds <SEED_FILE> \
    --network <NETWORK_FILE_1,NETWORK_FILE_2,...> \
-   --perturbed_networks <PATH_TO_PERTURBED_NETWORK_FOLDER_1,PATH_TO_PERTURBED_NETWORK_FOLDER_1,...> \
+   --perturbed_networks <PATH_TO_PERTURBED_NETWORK_FOLDER_1,PATH_TO_PERTURBED_NETWORK_FOLDER_2,...> \
    --outdir <OUTDIR>
 ```
 
