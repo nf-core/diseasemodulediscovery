@@ -203,8 +203,15 @@ workflow PIPELINE_INITIALISATION {
         }
 
     ch_perturbed_networks = ch_network.map{meta, _network, perturbed_networks ->
+        if (!perturbed_networks) {
+            return [meta, []]
+        }
         // sorted, because the order of the files listed from a directory depends on the file system
-        [meta, perturbed_networks.size() > 0 ? files("${perturbed_networks}/*.gt").sort() : []]
+        def perturbed_network_files = files("${perturbed_networks}/*.gt").sort()
+        if (!perturbed_network_files) {
+            error("No perturbed networks (.gt files) found in ${perturbed_networks}")
+        }
+        [meta, perturbed_network_files]
     }
 
     ch_network = ch_network.map{meta, network, _perturbed_networks -> [meta, network]}
