@@ -24,7 +24,8 @@ process DIGEST_DIGEST {
     tuple val("${task.process}"), val('numpy'), eval('python -c "import numpy; print(numpy.__version__)"'), emit: versions_numpy, topic: versions
 
     script:
+    def args = task.ext.args ?: ''
     """
-    digest.py --target_file $target_file  --target_type $target_type   --network $network  --network_type $network_type --mode $mode --mapping_dir $mapping_files --outdir ${meta.id}
+    digest.py --target_file $target_file  --target_type $target_type   --network $network  --network_type $network_type --mode $mode --mapping_dir $mapping_files --outdir ${meta.id} $args
     """
 }

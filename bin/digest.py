@@ -24,6 +24,7 @@ def run_analysis(
     mode,
     mapping_directory,
     output_directory,
+    runs,
 ):
     # ==== define required input ====
     df = pd.read_csv(target_set, header=0, sep="\t")
@@ -67,7 +68,6 @@ def run_analysis(
     background_model = (
         "network"  # for subnetwork mode the only option so it is set fixed
     )
-    runs = 1000  # how many random runs for empirical p-value estimation
     enriched = False  # Set True, if only enriched attributes of the reference set should be used (Only for set-set)
 
     # ==== define optional input influencing saving of results ====
@@ -147,6 +147,12 @@ if __name__ == "__main__":
         help="Directory with the DIGEST mapping files",
     )
     parser.add_argument("--outdir", required=True, help="Name for output directory")
+    parser.add_argument(
+        "--runs",
+        type=int,
+        default=1000,
+        help="Number of random runs for the empirical p-value estimation (default: %(default)s)",
+    )
 
     args = parser.parse_args()
     logging.basicConfig(level=args.log_level, format="[%(levelname)s] %(message)s")
@@ -169,4 +175,5 @@ if __name__ == "__main__":
         mode,
         args.mapping_dir,
         output_directory,
+        args.runs,
     )
