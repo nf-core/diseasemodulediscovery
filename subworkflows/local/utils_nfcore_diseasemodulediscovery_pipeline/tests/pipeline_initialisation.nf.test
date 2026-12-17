@@ -121,7 +121,7 @@ nextflow_workflow {
         then {
 
             assert workflow.failed
-            assert workflow.stdout.any { line -> line.contains("No perturbed networks (.gt files) found in") }
+            assert workflow.errorMessage.contains("No perturbed networks (.gt files) found in")
 
         }
 
