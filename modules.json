@@ -5,6 +5,12 @@
         "https://github.com/nf-core/modules.git": {
             "modules": {
                 "nf-core": {
+                    "gprofiler2/gost": {
+                        "branch": "master",
+                        "git_sha": "610994105d66d6f3f1eb0d3807a9d53403cbda81",
+                        "installed_by": ["modules"],
+                        "patch": "modules/nf-core/gprofiler2/gost/gprofiler2-gost.diff"
+                    },
                     "multiqc": {
                         "branch": "master",
                         "git_sha": "98403d15b0e50edae1f3fec5eae5e24982f1fade",

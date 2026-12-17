@@ -59,6 +59,9 @@ jobs:
               "outdir": "s3://${{ vars.AWS_S3_BUCKET }}/diseasemodulediscovery/results-${{ steps.revision.outputs.revision }}"
             }
           profiles: test_full
+          pre_run_script: |
+            export NXF_VER=26.04.0
+            export NXF_SYNTAX_PARSER=v2
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

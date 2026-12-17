@@ -1,0 +1,168 @@
+name: domino_slicer
+description: Partitions a network into disjoint slices via modularity optimization, the preprocessing step of DOMINO
+keywords:
+  - domino
+  - slicer
+  - network partitioning
+  - louvain
+  - preprocessing
+tools:
+  - domino_slicer:
+      description: Preprocessing step shipped with DOMINO that partitions a network into disjoint slices using Louvain modularity optimization. The resulting slices depend only on the network and can be reused for any seed set.
+      homepage: https://github.com/Shamir-Lab/DOMINO
+      documentation: https://github.com/Shamir-Lab/DOMINO
+      licence:
+        - MIT
+  - python-louvain:
+      description: Implementation of the Louvain method for community detection in large networks.
+      homepage: https://github.com/taynaud/python-louvain
+      documentation: https://github.com/taynaud/python-louvain
+      licence:
+        - BSD-3-Clause
+  - networkx:
+      description: Python package for the creation, manipulation and study of the structure and dynamics of complex networks.
+      homepage: https://networkx.org/
+      documentation: https://networkx.org/documentation/stable/
+      licence:
+        - BSD-3-Clause
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing sample information, must contain an `id` field
+    - network:
+        type: file
+        description: Interaction network as a tab-separated SIF file with the header columns `node_1`, `type` and `node_2`
+output:
+  slices:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information, must contain an `id` field
+      - ${meta.id}.slices.txt:
+          type: file
+          description: "Text file listing the network slices. The first line reports the total number of slices, and every slice is given as a `cc #<i>: n=<size>` line followed by a bracketed, comma-separated list of its node identifiers."
+          pattern: ${meta.id}.slices.txt
+  versions_python:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - python:
+          type: string
+          description: The tool name
+      - python --version | sed 's/Python //g':
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_domino:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - domino:
+          type: string
+          description: The tool name
+      - python -c "import json,importlib.metadata as m; u=json.loads(m.distribution('domino-python').read_text('direct_url.json'))['url']; print(u.rsplit('/',1)[-1].removeprefix('v').removesuffix('.tar.gz'))":
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_pythonlouvain:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - python-louvain:
+          type: string
+          description: The tool name
+      - "pip show python-louvain | sed -n 's/^Version: //p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_networkx:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - networkx:
+          type: string
+          description: The tool name
+      - "pip show networkx | sed -n 's/^Version: //p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_numpy:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - numpy:
+          type: string
+          description: The tool name
+      - "pip show numpy | sed -n 's/^Version: //p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - python:
+          type: string
+          description: The tool name
+      - python --version | sed 's/Python //g':
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - domino:
+          type: string
+          description: The tool name
+      - python -c "import json,importlib.metadata as m; u=json.loads(m.distribution('domino-python').read_text('direct_url.json'))['url']; print(u.rsplit('/',1)[-1].removeprefix('v').removesuffix('.tar.gz'))":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - python-louvain:
+          type: string
+          description: The tool name
+      - "pip show python-louvain | sed -n 's/^Version: //p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - networkx:
+          type: string
+          description: The tool name
+      - "pip show networkx | sed -n 's/^Version: //p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - numpy:
+          type: string
+          description: The tool name
+      - "pip show numpy | sed -n 's/^Version: //p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@JohannesKersting"
+maintainers:
+  - "@JohannesKersting"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/domino:8b8a97088651b16d
+      build_id: bd-8b8a97088651b16d_1
+      scan_id: sc-ceabf36f2b611fee_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/domino:54ea6dcfe0d3b1ea
+      build_id: bd-54ea6dcfe0d3b1ea_1
+      scan_id: sc-2d2c8c6538b2d25d_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/domino:60895a470eb75c5d
+      build_id: bd-60895a470eb75c5d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/37/37e2a53e77f5fd966a77a62955c517dbced0cc3374c781a21b71f081b3b0ea8f/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/domino:24310ab93b1bdeb4
+      build_id: bd-24310ab93b1bdeb4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7a/7aaf13e4d4af2eaf226de394535397006c348d918e1d3d23182c2bf9610caed7/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/domino/slicer/.conda-lock/linux_amd64-bd-54ea6dcfe0d3b1ea_1.txt
+    linux/arm64:
+      lock_file: modules/local/domino/slicer/.conda-lock/linux_arm64-bd-8b8a97088651b16d_1.txt

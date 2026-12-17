@@ -1,0 +1,11 @@
+name: diamond
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - bioconda::diamond-module=1.0.0
+  - conda-forge::python=3.12.16
+  - conda-forge::networkx=3.3
+  - conda-forge::numpy=2.1
+  - conda-forge::scipy=1.14
