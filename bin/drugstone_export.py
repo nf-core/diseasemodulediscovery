@@ -66,6 +66,7 @@ def send_requests(nodes, edges, identifier):
         "config": {"identifier": identifier, "autofillEdges": False},
     }
     post_request = requests.post(url, json=data)
+    post_request.raise_for_status()
     id = post_request.text.strip('"')
     result_url = f"https://drugst.one/standalone?id={id}"
     get_r = requests.get(result_url)
