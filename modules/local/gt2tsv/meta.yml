@@ -19,6 +19,9 @@ input:
     - gt_file:
         type: file
         description: Network in graph-tool binary format, with the node identifiers in the `name` vertex property
+  - - header:
+        type: string
+        description: Header line written before the node identifiers. If empty, the node list contains only the node identifiers.
 output:
   nodes:
     - - meta:

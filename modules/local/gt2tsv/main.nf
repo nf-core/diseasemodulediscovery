@@ -9,6 +9,7 @@ process GT2TSV {
 
     input:
     tuple val(meta), path(gt_file)
+    val header
 
     output:
     tuple val(meta), path("${meta.id}.nodes.tsv"), emit: nodes
@@ -16,7 +17,8 @@ process GT2TSV {
     tuple val("${task.process}"), val('graph-tool'), eval('python -c "import graph_tool; print(graph_tool.__version__)" | cut -d" " -f1'), emit: versions_graphtool, topic: versions
 
     script:
+    def header_arg = header ? "--header ${header}" : ''
     """
-    gt_to_tsv.py --input $gt_file  --output ${meta.id}.nodes.tsv
+    gt_to_tsv.py --input $gt_file --output ${meta.id}.nodes.tsv $header_arg
     """
 }

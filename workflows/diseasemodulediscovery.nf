@@ -348,8 +348,8 @@ workflow DISEASEMODULEDISCOVERY {
     */
 
     if(!params.skip_evaluation){
-        GT2TSV_MODULES(ch_modules_not_empty)
-        GT2TSV_NETWORK(ch_network_gt)
+        GT2TSV_MODULES(ch_modules_not_empty, "gene_id")     // g:Profiler query, read from the gene_id column
+        GT2TSV_NETWORK(ch_network_gt, "")                   // g:Profiler background, a one-column file is read without header
 
         // channel: [ val(meta), path(nodes) ]
         ch_nodes = GT2TSV_MODULES.out.nodes
