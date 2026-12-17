@@ -36,6 +36,22 @@ workflow NFCORE_DISEASEMODULEDISCOVERY {
 
     main:
 
+    // Options for the network expansion tools, used for the original and the perturbed inputs
+    def networkexpansion_options = [
+        id_space:               params.id_space,
+        skip_diamond:           params.skip_diamond,
+        diamond_n:              params.diamond_n,
+        diamond_alpha:          params.diamond_alpha,
+        skip_domino:            params.skip_domino,
+        skip_robust:            params.skip_robust,
+        skip_robust_bias_aware: params.skip_robust_bias_aware,
+        skip_firstneighbor:     params.skip_firstneighbor,
+        skip_rwr:               params.skip_rwr,
+        rwr_scaling:            params.rwr_scaling,
+        rwr_symmetrical:        params.rwr_symmetrical,
+        rwr_r:                  params.rwr_r,
+    ]
+
     //
     // WORKFLOW: Run pipeline
     //
@@ -47,7 +63,30 @@ workflow NFCORE_DISEASEMODULEDISCOVERY {
         params.outdir,
         ch_seeds,
         ch_network,
-        ch_perturbed_networks
+        ch_perturbed_networks,
+        params.id_space,
+        networkexpansion_options,
+        params.skip_visualization,
+        params.visualization_max_nodes,
+        params.skip_drugstone_export,
+        params.drugstone_max_nodes,
+        params.run_annotation,
+        params.add_variants,
+        params.validate_online,
+        params.skip_evaluation,
+        params.skip_gprofiler,
+        params.skip_digest,
+        params.digest_mapping_files,
+        params.skip_digest_reference_free,
+        params.skip_digest_reference_based,
+        params.run_seed_perturbation,
+        params.run_network_perturbation,
+        params.n_network_perturbations,
+        params.skip_drug_predictions,
+        params.drugstone_algorithms,
+        params.includeIndirectDrugs,
+        params.includeNonApprovedDrugs,
+        params.result_size
     )
 
     emit:
@@ -294,7 +333,9 @@ workflow {
         NFCORE_DISEASEMODULEDISCOVERY.out.seeds_empty_status,
         NFCORE_DISEASEMODULEDISCOVERY.out.module_empty_status,
         NFCORE_DISEASEMODULEDISCOVERY.out.visualization_skipped_status,
-        NFCORE_DISEASEMODULEDISCOVERY.out.drugstone_skipped_status
+        NFCORE_DISEASEMODULEDISCOVERY.out.drugstone_skipped_status,
+        params.visualization_max_nodes,
+        params.drugstone_max_nodes
     )
 }
 

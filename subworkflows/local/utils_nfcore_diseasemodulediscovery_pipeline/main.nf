@@ -242,6 +242,8 @@ workflow PIPELINE_COMPLETION {
     module_empty_status          //  map: Empty/not empty status per module
     visualization_skipped_status //  map: Skipped/not skipped status per module
     drugstone_skipped_status     //  map: Skipped/not skipped status per module
+    visualization_max_nodes      //  integer: Maximum number of nodes of a module to be visualized
+    drugstone_max_nodes          //  integer: Maximum number of nodes of a module for Drugst.One
 
     main:
 
@@ -288,7 +290,7 @@ workflow PIPELINE_COMPLETION {
             )
         }
 
-        logWarnings(monochrome_logs, seeds_empty, module_empty, visualization_skipped, drugstone_skipped)
+        logWarnings(monochrome_logs, seeds_empty, module_empty, visualization_skipped, drugstone_skipped, visualization_max_nodes, drugstone_max_nodes)
         completionSummary(monochrome_logs)
 
     }
@@ -490,7 +492,7 @@ def methodsDescriptionText(mqc_methods_yaml) {
     return description_html.toString()
 }
 
-def logWarnings(monochrome_logs=true, seeds_empty=[:], module_empty=[:], visualization_skipped=[:], drugstone_skipped=[:]) {
+def logWarnings(monochrome_logs=true, seeds_empty=[:], module_empty=[:], visualization_skipped=[:], drugstone_skipped=[:], visualization_max_nodes=null, drugstone_max_nodes=null) {
     def colors = logColours(monochrome_logs)
 
     def seeds_empty_count = seeds_empty.count  { _key, value -> value == true }
@@ -506,10 +508,10 @@ def logWarnings(monochrome_logs=true, seeds_empty=[:], module_empty=[:], visuali
             log.info "-${colors.purple}[$workflow.manifest.name]${colors.red} Please check MultiQC report: ${module_empty_count}/${module_empty.size()} modules were empty and not used in subsequent processes.${colors.reset}-"
         }
         if (visualization_skipped_count > 0) {
-            log.info "-${colors.purple}[$workflow.manifest.name]${colors.red} Please check MultiQC report: ${visualization_skipped_count}/${visualization_skipped.size()} modules were too large for visualization (> ${params.visualization_max_nodes} nodes). You can adjust the threshold with the '--visualization_max_nodes' parameter.${colors.reset}-"
+            log.info "-${colors.purple}[$workflow.manifest.name]${colors.red} Please check MultiQC report: ${visualization_skipped_count}/${visualization_skipped.size()} modules were too large for visualization (> ${visualization_max_nodes} nodes). You can adjust the threshold with the '--visualization_max_nodes' parameter.${colors.reset}-"
         }
         if (drugstone_skipped_count > 0) {
-            log.info "-${colors.purple}[$workflow.manifest.name]${colors.red} Please check MultiQC report: ${drugstone_skipped_count}/${drugstone_skipped.size()} modules were too large for Drugst.One (> ${params.drugstone_max_nodes} nodes). You can adjust the threshold with the '--drugstone_max_nodes' parameter.${colors.reset}-"
+            log.info "-${colors.purple}[$workflow.manifest.name]${colors.red} Please check MultiQC report: ${drugstone_skipped_count}/${drugstone_skipped.size()} modules were too large for Drugst.One (> ${drugstone_max_nodes} nodes). You can adjust the threshold with the '--drugstone_max_nodes' parameter.${colors.reset}-"
         }
     }
 }

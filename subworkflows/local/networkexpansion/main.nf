@@ -14,47 +14,48 @@ workflow NETWORKEXPANSION {
     take:
     ch_seeds    // channel: [ val(meta[id,seeds_id,network_id]), path(seeds) ]
     ch_network  // channel: [ val(meta[id,network_id]), path(network) ]
+    options     //     map: [id_space, skip_diamond, diamond_n, diamond_alpha, skip_domino, skip_robust, skip_robust_bias_aware, skip_firstneighbor, skip_rwr, rwr_scaling, rwr_symmetrical, rwr_r]
 
     main:
-    // Params
-    diamond_n = channel.value(params.diamond_n)
-    diamond_alpha = channel.value(params.diamond_alpha)
+    // Tool parameters
+    diamond_n = channel.value(options.diamond_n)
+    diamond_alpha = channel.value(options.diamond_alpha)
 
-    rwr_scaling = channel.value(params.rwr_scaling).map{flag -> flag ? 1 : 0}
-    rwr_symmetrical = channel.value(params.rwr_symmetrical).map{flag -> flag ? 1 : 0}
-    rwr_r = channel.value(params.rwr_r)
+    rwr_scaling = channel.value(options.rwr_scaling).map{flag -> flag ? 1 : 0}
+    rwr_symmetrical = channel.value(options.rwr_symmetrical).map{flag -> flag ? 1 : 0}
+    rwr_r = channel.value(options.rwr_r)
 
-    id_space = channel.value(params.id_space)
+    id_space = channel.value(options.id_space)
 
     ch_modules  = channel.empty()
     ch_raw_modules = channel.empty()
 
-    if(!params.skip_diamond){
+    if(!options.skip_diamond){
         GT_DIAMOND(ch_seeds, ch_network, diamond_n, diamond_alpha)
         ch_raw_modules = ch_raw_modules.mix(GT_DIAMOND.out.module)
     }
 
-    if(!params.skip_domino){
+    if(!options.skip_domino){
         GT_DOMINO(ch_seeds, ch_network)
         ch_raw_modules = ch_raw_modules.mix(GT_DOMINO.out.module)
     }
 
-    if(!params.skip_robust){
+    if(!options.skip_robust){
         GT_ROBUST(ch_seeds, ch_network)
         ch_raw_modules = ch_raw_modules.mix(GT_ROBUST.out.module)
     }
 
-    if(!params.skip_robust_bias_aware){
+    if(!options.skip_robust_bias_aware){
         GT_ROBUSTBIASAWARE(ch_seeds, ch_network, id_space)
         ch_raw_modules = ch_raw_modules.mix(GT_ROBUSTBIASAWARE.out.module)
     }
 
-    if(!params.skip_firstneighbor){
+    if(!options.skip_firstneighbor){
         GT_FIRSTNEIGHBOR(ch_seeds, ch_network)
         ch_modules = ch_modules.mix(GT_FIRSTNEIGHBOR.out.module)
     }
 
-    if(!params.skip_rwr){
+    if(!options.skip_rwr){
         GT_RWR(ch_seeds, ch_network, rwr_scaling, rwr_symmetrical, rwr_r)
         ch_raw_modules = ch_raw_modules.mix(GT_RWR.out.module)
     }

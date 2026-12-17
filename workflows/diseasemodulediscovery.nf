@@ -116,12 +116,35 @@ workflow DISEASEMODULEDISCOVERY {
     ch_seeds                // channel: [ val(meta[id,seeds_id,network_id]), path(seeds) ]
     ch_network              // channel: [ val(meta[id,network_id]), path(network) ]
     ch_perturbed_networks    // channel: [ val(meta[id,network_id]), [path(perturbed_networks)] ]
+    id_space                    //  string: ID space of the seeds and networks
+    networkexpansion_options    //     map: Options for the network expansion tools (skip flags and tool parameters)
+    skip_visualization          // boolean: Skip the module visualization
+    visualization_max_nodes     // integer: Maximum number of nodes of a module to be visualized
+    skip_drugstone_export       // boolean: Skip the Drugst.One export
+    drugstone_max_nodes         // integer: Maximum number of nodes of a module for Drugst.One
+    run_annotation              // boolean: Run the module annotation and BioPAX conversion
+    add_variants                // boolean: Add genomic variants to the BioPAX files
+    validate_online             // boolean: Validate the BioPAX files online
+    skip_evaluation             // boolean: Skip the module evaluation
+    skip_gprofiler              // boolean: Skip the g:Profiler overrepresentation analysis
+    skip_digest                 // boolean: Skip DIGEST
+    digest_mapping_files        //  string: Path to pre-downloaded DIGEST mapping files
+    skip_digest_reference_free  // boolean: Skip the reference-free DIGEST evaluation
+    skip_digest_reference_based // boolean: Skip the reference-based DIGEST evaluation
+    run_seed_perturbation       // boolean: Run the seed perturbation based evaluation
+    run_network_perturbation    // boolean: Run the network perturbation based evaluation
+    n_network_perturbations     // integer: Number of perturbed networks to generate
+    skip_drug_predictions       // boolean: Skip the drug prioritization
+    drugstone_algorithms        //  string: Comma-separated Drugst.One drug prioritization algorithms
+    include_indirect_drugs      // boolean: Include indirect drugs in the drug prioritization
+    include_non_approved_drugs  // boolean: Include non-approved drugs in the drug prioritization
+    result_size                 // integer: Number of drugs returned by the drug prioritization
 
     main:
 
-    // Params
-    id_space = channel.value(params.id_space)
-    validate_online = channel.value(params.validate_online)
+    // Value channels of params used by processes
+    ch_id_space = channel.value(id_space)
+    ch_validate_online = channel.value(validate_online)
 
     // Channels
     ch_multiqc_files = channel.empty()
@@ -136,7 +159,7 @@ workflow DISEASEMODULEDISCOVERY {
         .map{ _meta, path -> path }
         .collectFile(
             cache: false,
-            storeDir: "${params.outdir}/mqc_summaries",
+            storeDir: "${outdir}/mqc_summaries",
             name: 'input_network_mqc.tsv',
             keepHeader: true,
             sort: { file -> file.text }
@@ -157,7 +180,7 @@ workflow DISEASEMODULEDISCOVERY {
         .map{ _meta, path -> path }
         .collectFile(
             cache: false,
-            storeDir: "${params.outdir}/mqc_summaries",
+            storeDir: "${outdir}/mqc_summaries",
             name: 'input_seeds_mqc.tsv',
             keepHeader: true,
             sort: { file -> file.text }
@@ -188,7 +211,7 @@ workflow DISEASEMODULEDISCOVERY {
     */
 
     // Network expansion tools
-    NETWORKEXPANSION(ch_seeds, ch_network_gt)
+    NETWORKEXPANSION(ch_seeds, ch_network_gt, networkexpansion_options)
     ch_modules = ch_modules.mix(NETWORKEXPANSION.out.modules) // channel: [ val(meta[id,module_id,amim,seeds_id,network_id]), path(module)]
 
     // Topology evaluation
@@ -197,7 +220,7 @@ workflow DISEASEMODULEDISCOVERY {
         .map{ _meta, path -> path }
         .collectFile(
             cache: false,
-            storeDir: "${params.outdir}/mqc_summaries",
+            storeDir: "${outdir}/mqc_summaries",
             name: 'topology_mqc.tsv',
             keepHeader: true
         )
@@ -254,16 +277,16 @@ workflow DISEASEMODULEDISCOVERY {
         }
         .collectFile(
             cache: false,
-            storeDir: "${params.outdir}/mqc_summaries",
+            storeDir: "${outdir}/mqc_summaries",
             name: "warn_empty_modules_mqc.tsv",
         ).set { ch_modules_empty_multiqc }
     ch_multiqc_files = ch_multiqc_files.mix(ch_modules_empty_multiqc)
 
     // Visualize modules
-    if(!params.skip_visualization){
+    if(!skip_visualization){
         ch_visualization_input = ch_modules_not_empty
             .branch {meta, _module ->
-                fail: meta.nodes > params.visualization_max_nodes
+                fail: meta.nodes > visualization_max_nodes
                 pass: true
             }
 
@@ -283,7 +306,7 @@ workflow DISEASEMODULEDISCOVERY {
             }
             .collectFile(
                 cache: false,
-                storeDir: "${params.outdir}/mqc_summaries",
+                storeDir: "${outdir}/mqc_summaries",
                 name: "warn_visualization_max_nodes_mqc.tsv",
             ).set { ch_visualization_multiqc }
         ch_multiqc_files = ch_multiqc_files.mix(ch_visualization_multiqc)
@@ -292,10 +315,10 @@ workflow DISEASEMODULEDISCOVERY {
     }
 
     // Drugstone export
-    if(!params.skip_drugstone_export){
+    if(!skip_drugstone_export){
         ch_drugstone_export_input = ch_modules_not_empty
             .branch {meta, _module ->
-                fail: meta.nodes > params.drugstone_max_nodes
+                fail: meta.nodes > drugstone_max_nodes
                 pass: true
             }
 
@@ -315,17 +338,17 @@ workflow DISEASEMODULEDISCOVERY {
             }
             .collectFile(
                 cache: false,
-                storeDir: "${params.outdir}/mqc_summaries",
+                storeDir: "${outdir}/mqc_summaries",
                 name: "warn_drugstone_max_nodes_mqc.tsv",
             ).set { ch_drugstone_multiqc }
         ch_multiqc_files = ch_multiqc_files.mix(ch_drugstone_multiqc)
 
-        DRUGSTONEEXPORT(ch_drugstone_export_input.pass, id_space)
+        DRUGSTONEEXPORT(ch_drugstone_export_input.pass, ch_id_space)
         ch_drugstone_export_multiqc = DRUGSTONEEXPORT.out.link
             .map{ _meta, path -> path }
             .collectFile(
                 cache: false,
-                storeDir: "${params.outdir}/mqc_summaries",
+                storeDir: "${outdir}/mqc_summaries",
                 name: 'drugstone_link_mqc.tsv',
                 keepHeader: true
             )
@@ -333,9 +356,9 @@ workflow DISEASEMODULEDISCOVERY {
     }
 
     // Annotation and BIOPAX conversion
-    if(params.run_annotation){
-        if( params.id_space != "symbol" & params.id_space != "ensembl" ){
-            GT_BIOPAX(ch_modules, id_space, validate_online)
+    if(run_annotation){
+        if( id_space != "symbol" & id_space != "ensembl" ){
+            GT_BIOPAX(ch_modules, ch_id_space, ch_validate_online, add_variants)
         } else {
             log.warn("Ignoring --run_annotation: annotation and BioPAX conversion currently only support uniprot or entrez IDs")
         }
@@ -347,7 +370,7 @@ workflow DISEASEMODULEDISCOVERY {
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     */
 
-    if(!params.skip_evaluation){
+    if(!skip_evaluation){
         GT2TSV_MODULES(ch_modules_not_empty, "gene_id")     // g:Profiler query, read from the gene_id column
         GT2TSV_NETWORK(ch_network_gt, "")                   // g:Profiler background, a one-column file is read without header
 
@@ -371,7 +394,7 @@ workflow DISEASEMODULEDISCOVERY {
             .mix(MODULEOVERLAP.out.shared_no_seeds_multiqc)
 
         // Overrepresentation analysis
-        if(!params.skip_gprofiler){
+        if(!skip_gprofiler){
             ch_gprofiler_input = ch_nodes
                 .map{ meta, path -> [meta.network_id, meta, path]}
                 .combine(GT2TSV_NETWORK.out.nodes.map{meta, path -> [meta.id, path]}, by: 0)
@@ -388,17 +411,17 @@ workflow DISEASEMODULEDISCOVERY {
         }
 
         // Digest
-        if(!params.skip_digest){
+        if(!skip_digest){
             // Mapping files: use the provided directory or download them once for all DIGEST runs
-            if(params.digest_mapping_files){
-                ch_digest_mapping_files = channel.value(file(params.digest_mapping_files, checkIfExists: true))
-            } else if(!params.skip_digest_reference_free || !params.skip_digest_reference_based){
+            if(digest_mapping_files){
+                ch_digest_mapping_files = channel.value(file(digest_mapping_files, checkIfExists: true))
+            } else if(!skip_digest_reference_free || !skip_digest_reference_based){
                 DIGEST_SETUP()
                 ch_digest_mapping_files = DIGEST_SETUP.out.mapping_files
             }
 
             // Reference-free evaluation
-            if(!params.skip_digest_reference_free){
+            if(!skip_digest_reference_free){
                 ch_digest_reference_free_input = ch_nodes_tsv_not_empty
                 .map{ meta, nodes -> [meta.network_id, meta, nodes]}
                 .combine(ch_network_gt.map{meta, network -> [meta.id, network]}, by: 0)
@@ -407,20 +430,20 @@ workflow DISEASEMODULEDISCOVERY {
                     network: network
                 }
 
-                DIGEST_REFERENCEFREE (ch_digest_reference_free_input.nodes, id_space, ch_digest_reference_free_input.network, id_space, ch_digest_mapping_files, "subnetwork")
+                DIGEST_REFERENCEFREE (ch_digest_reference_free_input.nodes, ch_id_space, ch_digest_reference_free_input.network, ch_id_space, ch_digest_mapping_files, "subnetwork")
                 ch_multiqc_files = ch_multiqc_files.mix(
                     DIGEST_REFERENCEFREE.out.multiqc
                     .map{ _meta, path -> path }
                     .collectFile(
                         cache: false,
-                        storeDir: "${params.outdir}/mqc_summaries",
+                        storeDir: "${outdir}/mqc_summaries",
                         name: 'digest_reference_free_mqc.tsv',
                         keepHeader: true)
                 )
             }
 
             // Reference-based evaluation
-            if(!params.skip_digest_reference_based){
+            if(!skip_digest_reference_based){
                 ch_digest_reference_based_input = ch_nodes_tsv_not_empty
                     .filter{ meta, _nodes -> meta.amim != "no_tool" } // Filter out no_tool modules
                     .map{ meta, nodes -> [meta.network_id, meta, nodes]}
@@ -430,13 +453,13 @@ workflow DISEASEMODULEDISCOVERY {
                         network: network
                     }
 
-                DIGEST_REFERENCEBASED (ch_digest_reference_based_input.nodes, id_space, ch_digest_reference_based_input.network, id_space, ch_digest_mapping_files, "subnetwork-set")
+                DIGEST_REFERENCEBASED (ch_digest_reference_based_input.nodes, ch_id_space, ch_digest_reference_based_input.network, ch_id_space, ch_digest_mapping_files, "subnetwork-set")
                 ch_multiqc_files = ch_multiqc_files.mix(
                     DIGEST_REFERENCEBASED.out.multiqc
                     .map{ _meta, path -> path }
                     .collectFile(
                         cache: false,
-                        storeDir: "${params.outdir}/mqc_summaries",
+                        storeDir: "${outdir}/mqc_summaries",
                         name: 'digest_reference_based_mqc.tsv',
                         keepHeader: true)
                 )
@@ -445,7 +468,7 @@ workflow DISEASEMODULEDISCOVERY {
     }
 
     // Seed perturbation based evaluation
-    if(params.run_seed_perturbation){
+    if(run_seed_perturbation){
         // Only use seed files with at least two nodes for the seed perturbation analysis
         // The information comes from the meta map of the "no_tool" disease modules, which are equivalent to the seed sets
         ch_filtered_seeds = ch_modules
@@ -460,7 +483,9 @@ workflow DISEASEMODULEDISCOVERY {
         GT_SEEDPERTURBATION(
             ch_modules.filter{ meta, _path -> meta.amim != "no_tool" }, // Filter out no_tool modules
             ch_seed_perturbation_input,
-            ch_network_gt
+            ch_network_gt,
+            networkexpansion_options,
+            outdir
         )
         ch_multiqc_files = ch_multiqc_files
             .mix(GT_SEEDPERTURBATION.out.multiqc_summary)
@@ -468,12 +493,15 @@ workflow DISEASEMODULEDISCOVERY {
     }
 
     // Network perturbation based evaluation
-    if(params.run_network_perturbation){
+    if(run_network_perturbation){
         GT_NETWORKPERTURBATION(
             ch_modules.filter{ meta, _path -> meta.amim != "no_tool" }, // Filter out no_tool modules
             ch_seeds,
             ch_network_gt,
-            ch_perturbed_networks
+            ch_perturbed_networks,
+            n_network_perturbations,
+            networkexpansion_options,
+            outdir
         )
         ch_multiqc_files = ch_multiqc_files
             .mix(GT_NETWORKPERTURBATION.out.multiqc_summary)
@@ -486,12 +514,12 @@ workflow DISEASEMODULEDISCOVERY {
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     */
 
-    if(!params.skip_drug_predictions){
+    if(!skip_drug_predictions){
         def valid_algorithms = ['trustrank', 'closeness', 'degree']
 
         // Split the algorithms and check if they are valid
         ch_algorithms_drugs = channel
-            .of(params.drugstone_algorithms.split(','))
+            .of(drugstone_algorithms.split(','))
             .filter { algorithm ->
                 if (!valid_algorithms.contains(algorithm)) {
                     throw new IllegalArgumentException("Invalid algorithm: $algorithm. Must be one of: ${valid_algorithms.join(', ')}")
@@ -501,7 +529,7 @@ workflow DISEASEMODULEDISCOVERY {
 
         ch_drugstone_input = ch_nodes_tsv_not_empty
             .branch {meta, _module ->
-                fail: meta.nodes > params.drugstone_max_nodes
+                fail: meta.nodes > drugstone_max_nodes
                 pass: true
             }
 
@@ -514,14 +542,14 @@ workflow DISEASEMODULEDISCOVERY {
                 module: [meta, module]
                 algorithm: algorithm
             }
-        includeIndirectDrugs = channel.value(params.includeIndirectDrugs).map{flag -> flag ? 1 : 0}
-        includeNonApprovedDrugs = channel.value(params.includeNonApprovedDrugs).map{flag -> flag ? 1 : 0}
-        DRUGPREDICTIONS(ch_drugstone_input.module, id_space, ch_drugstone_input.algorithm, includeIndirectDrugs, includeNonApprovedDrugs, params.result_size)
+        ch_include_indirect_drugs = channel.value(include_indirect_drugs).map{flag -> flag ? 1 : 0}
+        ch_include_non_approved_drugs = channel.value(include_non_approved_drugs).map{flag -> flag ? 1 : 0}
+        DRUGPREDICTIONS(ch_drugstone_input.module, ch_id_space, ch_drugstone_input.algorithm, ch_include_indirect_drugs, ch_include_non_approved_drugs, result_size)
 
-        if(!params.skip_visualization){
+        if(!skip_visualization){
             ch_drug_visualization_input = DRUGPREDICTIONS.out.drug_predictions
                 .map{ meta, _algorithm, drug_predictions -> [meta, drug_predictions] }
-                .filter{ meta, _drug_predictions -> meta.nodes <= params.visualization_max_nodes }       // Filter out modules with too many nodes
+                .filter{ meta, _drug_predictions -> meta.nodes <= visualization_max_nodes }       // Filter out modules with too many nodes
                 .map{ meta, drug_predictions -> [meta.module_id, meta, drug_predictions] }              // Format for combining with modules
                 .combine(ch_modules_not_empty.map{meta, module -> [meta.module_id, module]}, by: 0)     // Combine with modules
                 .map{_module_id, meta, drug_predictions, module -> [meta, module, drug_predictions] }    // Format for visualization

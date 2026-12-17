@@ -6,12 +6,13 @@ workflow GT_BIOPAX {
     ch_modules
     idspace
     validate_online
+    add_variants
 
     main:
 
-    BIOPAX_PARSER(ch_modules, idspace, params.add_variants)                        // Parse the biopax files
+    BIOPAX_PARSER(ch_modules, idspace, add_variants)                        // Parse the biopax files
 
-    if (!params.add_variants){
+    if (!add_variants){
         BIOPAX_VALIDATOR(BIOPAX_PARSER.out.biopax.collect(), validate_online) // Validate the biopax files
         module = BIOPAX_VALIDATOR.out.validation
     } else {

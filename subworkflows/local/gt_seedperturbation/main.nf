@@ -12,6 +12,8 @@ workflow GT_SEEDPERTURBATION {
     ch_modules  // channel: [ val(meta[id,module_id,amim,seeds_id,network_id]), path(module) ]
     ch_seeds    // channel: [ val(meta[id,seeds_id,network_id]), path(seeds) ]
     ch_network  // channel: [ val(meta[id,network_id]), path(network) ]
+    networkexpansion_options    //    map: Options for the network expansion tools, see NETWORKEXPANSION
+    outdir                      // string: Output directory
 
     main:
 
@@ -39,7 +41,7 @@ workflow GT_SEEDPERTURBATION {
         }
 
     // Run network expansion tools on perturbed seeds
-    NETWORKEXPANSION(ch_perturbed_seeds, ch_network)
+    NETWORKEXPANSION(ch_perturbed_seeds, ch_network, networkexpansion_options)
 
     // Group by original_seeds_id, amim, and network_id to get one element per original module
     // channel: [ val(meta[id,module_id,amim,seeds_id,network_id]), [path(perturbed_modules)], [path(perturbed_seeds)] ]
@@ -98,7 +100,7 @@ workflow GT_SEEDPERTURBATION {
         .map{ _meta, path -> path }
         .collectFile(
             cache: false,
-            storeDir: "${params.outdir}/mqc_summaries",
+            storeDir: "${outdir}/mqc_summaries",
             name: 'seed_perturbation_mqc.tsv',
             keepHeader: true
         )
@@ -107,7 +109,7 @@ workflow GT_SEEDPERTURBATION {
         .map{ _meta, path -> path }
         .collectFile(
             cache: false,
-            storeDir: "${params.outdir}/mqc_summaries",
+            storeDir: "${outdir}/mqc_summaries",
             name: 'seed_perturbation_jaccard_mqc.yaml',
             sort: true,
             seed: new File("$projectDir/assets/seed_perturbation_jaccard_header.yaml").text

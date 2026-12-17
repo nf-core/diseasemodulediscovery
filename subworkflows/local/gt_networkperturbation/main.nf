@@ -12,6 +12,9 @@ workflow GT_NETWORKPERTURBATION {
     ch_seeds                // channel: [ val(meta[id,seeds_id,network_id]), path(seeds) ]
     ch_network              // channel: [ val(meta[id,network_id]), path(network) ]
     ch_perturbed_networks    // channel: [ val(meta[id,network_id]), [path(perturbed_networks)] ]
+    n_network_perturbations     // integer: Number of perturbed networks to generate, if not pre-computed
+    networkexpansion_options    //     map: Options for the network expansion tools, see NETWORKEXPANSION
+    outdir                      //  string: Output directory
 
     main:
 
@@ -27,9 +30,9 @@ workflow GT_NETWORKPERTURBATION {
     // channel: [val(meta[id,network_id,n_perturbations]), path(perturbed_networks), val(output_name)]
     ch_perturbation_input = ch_perturbed_networks.not_precomputed
         // add n_perturbations to meta
-        .map{meta, network, _perturbed_networks -> [meta + [n_perturbations: params.n_network_perturbations], network]}
+        .map{meta, network, _perturbed_networks -> [meta + [n_perturbations: n_network_perturbations], network]}
         // expand by number of perturbations
-        .combine(channel.of(0..(params.n_network_perturbations-1)))
+        .combine(channel.of(0..(n_network_perturbations-1)))
         // add output file names
         .map{meta, network, perturbation -> [meta, network, network.baseName + ".perm_" + perturbation + "." + network.extension]}
 
@@ -56,7 +59,7 @@ workflow GT_NETWORKPERTURBATION {
         }
 
     // Run network expansion tools on perturbed networks
-    NETWORKEXPANSION(ch_seeds, ch_perturbed_networks)
+    NETWORKEXPANSION(ch_seeds, ch_perturbed_networks, networkexpansion_options)
 
     // Group by seeds_id, amim, and network_id to get one element per original module
     // channel: [ val(meta[id,module_id,amim,seeds_id,network_id]), [path(perturbed_modules)] ]
@@ -93,7 +96,7 @@ workflow GT_NETWORKPERTURBATION {
         .map{ _meta, path -> path }
         .collectFile(
             cache: false,
-            storeDir: "${params.outdir}/mqc_summaries",
+            storeDir: "${outdir}/mqc_summaries",
             name: 'network_perturbation_mqc.tsv',
             keepHeader: true
         )
@@ -102,7 +105,7 @@ workflow GT_NETWORKPERTURBATION {
         .map{ _meta, path -> path }
         .collectFile(
             cache: false,
-            storeDir: "${params.outdir}/mqc_summaries",
+            storeDir: "${outdir}/mqc_summaries",
             name: 'network_perturbation_jaccard_mqc.yaml',
             sort: true,
             seed: new File("$projectDir/assets/network_perturbation_jaccard_header.yaml").text
