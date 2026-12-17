@@ -5,6 +5,7 @@
 
 import argparse
 import logging
+from collections import Counter
 import sys
 import graph_tool.all as gt
 from pathlib import Path
@@ -58,13 +59,21 @@ def main(argv=None):
         logger.error(f"The given input file {args.network} was not found!")
         sys.exit(2)
     if not args.seeds.is_file():
-        logger.error(f"The given input file {args.network} was not found!")
+        logger.error(f"The given input file {args.seeds} was not found!")
         sys.exit(2)
     logger.debug(f"{args=}")
 
     g = util.load_graph(str(args.network))
     seeds = util.read_seeds(str(args.seeds))
     logger.debug(f"{seeds=}")
+
+    # Remove duplicate seeds, keeping the first occurrence
+    seeds_unique = list(dict.fromkeys(seeds))
+    if len(seeds_unique) < len(seeds):
+        counts = Counter(seeds)
+        duplicates = [seed for seed in seeds_unique if counts[seed] > 1]
+        logger.warning(f"Removed duplicate seeds: {duplicates}")
+        seeds = seeds_unique
 
     seeds_keep = []
     seeds_remove = []

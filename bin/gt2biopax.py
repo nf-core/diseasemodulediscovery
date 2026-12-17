@@ -25,9 +25,15 @@ def get_uniprot_from_entrez(entrez_ids: list[str]) -> dict[str, list[str]]:
 
 
 def get_proteins(uniprot_ids: list[str]) -> any:
-    proteins = list({id: "" for id in uniprot_ids})
-    result = getNodeDict(proteins, "protein")
-    return result
+    uniprot_ids = list(dict.fromkeys(uniprot_ids))
+    found = getNodeDict(uniprot_ids, "protein")
+    missing = [id for id in uniprot_ids if id not in found]
+    if missing:
+        logger.warning(
+            f"{len(missing)} proteins not found in NeDRex, they are added without annotation: {missing}"
+        )
+    # proteins missing in NeDRex are kept, so their interactions are still exported
+    return {id: found.get(id) for id in uniprot_ids}
 
 
 def get_genes_to_proteins(uniprot_ids):
@@ -61,19 +67,13 @@ def getEdges(
     offset = 0
     while True:
         body["skip"] = offset
-        try:
-            response = requests.post(
-                url=f"{open_url}/{type}/attributes/json", json=body
-            )
-            response.raise_for_status()
-            data = response.json()
-            all_edges.extend(data)
-            if len(data) < upper_limit:
-                break
-            offset += upper_limit
-        except requests.exceptions.RequestException as e:
-            print(f"HTTP Anfrage fehlgeschlagen: {e}")
-            return None
+        response = requests.post(url=f"{open_url}/{type}/attributes/json", json=body)
+        response.raise_for_status()
+        data = response.json()
+        all_edges.extend(data)
+        if len(data) < upper_limit:
+            break
+        offset += upper_limit
     return all_edges
 
 
@@ -86,19 +86,15 @@ def getNodeDict(ids, node_type, extra_attributes=[]):
     offset = 0
     while True:
         body["skip"] = offset
-        try:
-            response = requests.post(
-                url=f"{open_url}/{node_type}/attributes/json", json=body
-            )
-            response.raise_for_status()
-            data = response.json()
-            all_nodes.extend(data)
-            if len(data) < upper_limit:
-                break
-            offset += upper_limit
-        except requests.exceptions.RequestException as e:
-            print(f"HTTP Anfrage fehlgeschlagen: {e}")
-            return None
+        response = requests.post(
+            url=f"{open_url}/{node_type}/attributes/json", json=body
+        )
+        response.raise_for_status()
+        data = response.json()
+        all_nodes.extend(data)
+        if len(data) < upper_limit:
+            break
+        offset += upper_limit
     result = {res["primaryDomainId"]: res for res in all_nodes}
     return result
 
@@ -114,11 +110,7 @@ def getNodesInBatches(nodes_to_get, type: str, extra_attributes=[]):
             type,
             extra_attributes=extra_attributes,
         )
-        if nodes_batch is not None:
-            all_nodes.update(nodes_batch)
-        else:
-            print(f"Error occurred while fetching batch starting at index {i}.")
-            break
+        all_nodes.update(nodes_batch)
 
     return all_nodes
 
@@ -136,11 +128,7 @@ def getEdgesInBatches(type: str, ids, sources=True, extra_attributes=[]):
             edges_batch = getEdges(
                 type, target_domain_ids=batch_nodes, extra_attributes=extra_attributes
             )
-        if edges_batch is not None:
-            all_edges.extend(edges_batch)
-        else:
-            print(f"Error occurred while fetching batch starting at index {i}.")
-            break
+        all_edges.extend(edges_batch)
     return all_edges
 
 
@@ -423,22 +411,22 @@ class BioPAXFactory:
         if self.id_space == "entrez":
             entrez_ids = []
             for v_i in self.g.get_vertices():
-                präfix = (
+                prefix = (
                     ""
                     if str(self.g.vp["name"][v_i]).startswith("entrez.")
                     else "entrez."
                 )
-                entrez_ids.append(präfix + self.g.vp["name"][v_i])
+                entrez_ids.append(prefix + self.g.vp["name"][v_i])
             self.add_info(entrez_ids)
         elif self.id_space == "uniprot":
             uniprot_ids = []
             for v_i in self.g.get_vertices():
-                präfix = (
+                prefix = (
                     ""
                     if str(self.g.vp["name"][v_i]).startswith("uniprot.")
                     else "uniprot."
                 )
-                uniprot_ids.append(präfix + self.g.vp["name"][v_i])
+                uniprot_ids.append(prefix + self.g.vp["name"][v_i])
             self.add_info(uniprot_ids, True)
 
         self.biopaxmodel = biopax.BioPaxModel(objects=self.get_bioax_objects())
@@ -768,7 +756,7 @@ class BioPAXFactory:
         )
 
         if uniprot_id:
-            uniprot_id = uniprot_id.lstrip("uniprot.")
+            uniprot_id = uniprot_id.removeprefix("uniprot.")
             self.add_drug_protein_interaction(uniprot_id, drug_id)
 
     def add_protein_info(
@@ -786,16 +774,17 @@ class BioPAXFactory:
 
         if uniprot_ids:
             for e_i, e_j in self.g.get_edges():
-                uniprot_id1 = self.g.vp["name"][e_i].lstrip("uniprot.")
-                uniprot_id2 = self.g.vp["name"][e_j].lstrip("uniprot.")
+                uniprot_id1 = self.g.vp["name"][e_i].removeprefix("uniprot.")
+                uniprot_id2 = self.g.vp["name"][e_j].removeprefix("uniprot.")
                 self.add_PPI(uniprot_id1, uniprot_id2)
         else:
             for e_i, e_j in self.g.get_edges():
-                entrez_id1 = self.g.vp["name"][e_i].lstrip("entrez.")
-                entrez_id2 = self.g.vp["name"][e_j].lstrip("entrez.")
+                entrez_id1 = self.g.vp["name"][e_i].removeprefix("entrez.")
+                entrez_id2 = self.g.vp["name"][e_j].removeprefix("entrez.")
                 # gene2prot is not annotated with the id prefixes uniprot. / entrez.
-                uniprot_ids1 = gene2prot[entrez_id1]
-                uniprot_ids2 = gene2prot[entrez_id2]
+                # genes without encoded proteins in NeDRex have no PPIs to export
+                uniprot_ids1 = gene2prot.get(entrez_id1, [])
+                uniprot_ids2 = gene2prot.get(entrez_id2, [])
                 for uniprot_id1 in uniprot_ids1:
                     for uniprot_id2 in uniprot_ids2:
                         self.add_PPI(uniprot_id1, uniprot_id2)
@@ -807,8 +796,8 @@ class BioPAXFactory:
 
     def add_protein(self, protein_id, gene_id, go_s, protein=None):
         # in the biopax file: id-prefix uniprot./entrez. should be removed
-        gene_id = gene_id.lstrip("entrez.")
-        uniprot_id = protein_id.lstrip("uniprot.")
+        gene_id = gene_id.removeprefix("entrez.")
+        uniprot_id = protein_id.removeprefix("uniprot.")
 
         uniXRef = [
             self.xRefs.setdefault(
@@ -896,7 +885,7 @@ class BioPAXFactory:
         self, entrez_id, gene, associated_disorders=None, affecting_variants=None
     ):
         # in the biopax file: id-prefix entrez. should be removed
-        entrez_id = entrez_id.lstrip("entrez.")
+        entrez_id = entrez_id.removeprefix("entrez.")
         uniXRef = [
             self.xRefs.setdefault(
                 entrez_id,

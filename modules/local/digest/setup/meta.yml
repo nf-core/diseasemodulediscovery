@@ -1,0 +1,88 @@
+name: digest_setup
+description: Downloads the precomputed mapping files that DIGEST needs to evaluate disease modules
+keywords:
+  - digest
+  - functional coherence
+  - setup
+  - reference data
+tools:
+  - digest:
+      description: DIGEST (in silico validation of disease and gene sets, clusterings or subnetworks) scores how functionally coherent a set of nodes is, based on Gene Ontology (GO.BP, GO.CC, GO.MF) and KEGG pathway annotations. Its evaluation relies on precomputed ID and attribute mappings, attribute distance matrices and default networks, which are downloaded from the DIGEST API.
+      homepage: https://digest-validation.net/
+      documentation: https://github.com/bionetslab/digest
+      licence:
+        - GPL-3.0-or-later
+output:
+  mapping_files:
+    - mapping_files:
+        type: directory
+        description: Directory with the precomputed DIGEST mapping files, i.e. the ID and attribute mappings, the Jaccard and overlap distance matrices of the attributes, and the default gene and disease networks
+        pattern: mapping_files
+  versions_python:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - python:
+          type: string
+          description: The tool name
+      - python --version | sed 's/Python //g':
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_biodigest:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - biodigest:
+          type: string
+          description: The tool name
+      - python -c "from importlib.metadata import version; print(version('biodigest'))":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - python:
+          type: string
+          description: The tool name
+      - python --version | sed 's/Python //g':
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - biodigest:
+          type: string
+          description: The tool name
+      - python -c "from importlib.metadata import version; print(version('biodigest'))":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@JohannesKersting"
+maintainers:
+  - "@JohannesKersting"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/digest:e8e0d029f37f8e80
+      build_id: bd-e8e0d029f37f8e80_1
+      scan_id: sc-994e846957c81f29_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/digest:83b9a620aa2ffd06
+      build_id: bd-83b9a620aa2ffd06_1
+      scan_id: sc-4e1da9541eb88c0a_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/digest:75f91ab71a954865
+      build_id: bd-75f91ab71a954865_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8e/8e0e88bebd59ef4041ce98f4eaae293362ea8f22ccfdbef0e316a15bac5168ee/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/digest:7d8ae810980249e2
+      build_id: bd-7d8ae810980249e2_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/785587ef6f89a25009b273d11979c1fc3720c526fa916ff3b56ee1ea924bb5f1/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/digest/setup/.conda-lock/linux_amd64-bd-83b9a620aa2ffd06_1.txt
+    linux/arm64:
+      lock_file: modules/local/digest/setup/.conda-lock/linux_arm64-bd-e8e0d029f37f8e80_1.txt
