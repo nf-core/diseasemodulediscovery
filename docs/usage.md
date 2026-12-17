@@ -242,6 +242,7 @@ The pipeline is currently designed for human data, and all [inbuilt networks](#a
 - **ROBUST (bias-aware)** (`--skip_robust_bias_aware`) – maps node IDs to a human study-bias dataset
 - **g\:Profiler** (`--skip_gprofiler`) and **DIGEST** (`--skip_digest`) – functional evaluation against external annotations. If your IDs are valid genes/proteins of a [supported organism](https://biit.cs.ut.ee/gprofiler/page/organism-list), you can keep g:Profiler by setting `--gprofiler_organism <organism>` instead of skipping it.
 - **Drugst.One export** (`--skip_drugstone_export`) and **drug prioritization** (`--skip_drug_predictions`) – rely on Drugst.One
+- **Module annotation** (`--run_annotation`) – queries NeDRex, which only contains human data. It is disabled by default, so do not enable it.
 
 ```bash
 nextflow run nf-core/diseasemodulediscovery \
