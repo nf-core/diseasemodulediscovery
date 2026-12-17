@@ -1,5 +1,6 @@
 process DIGEST_SETUP {
     label 'process_single'
+    label 'error_retry'
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
