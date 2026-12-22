@@ -70,7 +70,7 @@
                     "python": "3.12.16"
                 },
                 "Workflow": {
-                    "nf-core/diseasemodulediscovery": "v1.0.0"
+                    "nf-core/diseasemodulediscovery": "v1.1.0dev"
                 }
             },
             [
@@ -180,7 +180,7 @@
                 "warn_empty_modules_mqc.tsv:md5,d633adeac429e1651f23f45153c4f1b9"
             ]
         ],
-        "timestamp": "2026-12-16T17:28:56.57456171",
+        "timestamp": "2026-12-22T11:07:48.77391111",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"

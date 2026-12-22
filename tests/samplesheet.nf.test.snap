@@ -74,7 +74,7 @@
                     "python": "3.12.16"
                 },
                 "Workflow": {
-                    "nf-core/diseasemodulediscovery": "v1.0.0"
+                    "nf-core/diseasemodulediscovery": "v1.1.0dev"
                 }
             },
             [
@@ -295,7 +295,7 @@
                 "node_degree_distribution_mqc.yaml:md5,0860049cf61b6a366e9664f40f96d0fe"
             ]
         ],
-        "timestamp": "2026-11-27T09:46:33.3584356",
+        "timestamp": "2026-12-22T11:06:49.17522728",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"
