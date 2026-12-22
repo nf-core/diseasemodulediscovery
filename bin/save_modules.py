@@ -49,7 +49,7 @@ def main(argv=None):
     args = parse_args(argv)
     logging.basicConfig(level=args.log_level, format="[%(levelname)s] %(message)s")
     if not args.module.is_file():
-        logger.error(f"The given input file {args.file_in} was not found!")
+        logger.error(f"The given input file {args.module} was not found!")
         sys.exit(2)
     logger.debug(f"{args=}")
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 from argparse import ArgumentParser
 import graph_tool.all as gt
+import util
 
 
 def main():
@@ -58,15 +59,13 @@ def run(args):
         for line in seeds_fd:
             seeds.add(line.strip())
 
-    # Iter over the nodes to get a dict mapping the IDs to their names
-    node_name_to_id = {}
-    for n in g.iter_vertices():
-        node_name_to_id[g.vp["name"][n]] = n
+    # Get a dict mapping the node names to their IDs
+    node_name_to_id = util.name2index(g)
 
     # Get the first neighbors of the seeds
     first_neighbors = set()
     for seed in seeds:
-        if seed in node_name_to_id.keys():
+        if seed in node_name_to_id:
             first_neighbors.add(node_name_to_id[seed])
             first_neighbors.update(
                 [n for n in g.iter_all_neighbors(node_name_to_id[seed])]
@@ -77,11 +76,7 @@ def run(args):
     module_property = g.new_vertex_property("bool")
 
     # Mark the nodes based on if they are part of the module or not
-    for node in g.vertices():
-        if node in first_neighbors:
-            module_property[node] = True
-        else:
-            module_property[node] = False
+    module_property.a[list(first_neighbors)] = True
 
     # Mark the seed genes
     g.vp["is_seed"] = g.new_vertex_property("bool")

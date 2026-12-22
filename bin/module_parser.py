@@ -47,7 +47,7 @@ def filter_domino(g, module, filter_column):
         for line in file:
             submodule_id += 1
             module_nodes = [
-                id.strip("entrez.") for id in line.strip("[]\n").split(", ")
+                id.removeprefix("entrez.") for id in line.strip("[]\n").split(", ")
             ]
             for node in module_nodes:
                 v = gt.find_vertex(g, g.vp.name, node)[0]
@@ -62,7 +62,8 @@ def filter_robust(g, module, filter_column):
     g = gt.load_graph(str(module))
     g.vp.name = g.vp._graphml_vertex_id.copy()
     del g.vp["_graphml_vertex_id"]
-    del g.ep["_graphml_edge_id"]
+    if "_graphml_edge_id" in g.ep:
+        del g.ep["_graphml_edge_id"]
     g.vp[filter_column] = g.new_vertex_property("bool")
     g.vp[filter_column].a = gt.PropertyArray(
         np.ones(len(g), dtype=np.uint8), g.vp[filter_column]
